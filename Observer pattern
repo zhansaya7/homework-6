@@ -1,0 +1,95 @@
+import java.util.ArrayList;
+import java.util.List;
+
+
+interface Observer {
+    void update(String currency, double rate);
+}
+
+interface Subject {
+    void addObserver(Observer observer);
+    void removeObserver(Observer observer);
+    void notifyObservers();
+}
+
+class CurrencyExchange implements Subject {
+
+    private List<Observer> observers = new ArrayList<>();
+    private String currency;
+    private double rate;
+
+    @Override
+    public void addObserver(Observer observer) {
+        observers.add(observer);
+    }
+
+    @Override
+    public void removeObserver(Observer observer) {
+        observers.remove(observer);
+    }
+
+    public void setRate(String currency, double rate) {
+        this.currency = currency;
+        this.rate = rate;
+        notifyObservers();
+    }
+
+    @Override
+    public void notifyObservers() {
+        for (Observer observer : observers) {
+            observer.update(currency, rate);
+        }
+    }
+}
+
+class MobileApp implements Observer {
+    @Override
+    public void update(String currency, double rate) {
+        System.out.println("Мобильное приложение: Новый курс " + currency + " = " + rate);
+    }
+}
+
+class Website implements Observer {
+    @Override
+    public void update(String currency, double rate) {
+        System.out.println("Веб-сайт обновлен: " + currency + " = " + rate);
+    }
+}
+
+class Investor implements Observer {
+    @Override
+    public void update(String currency, double rate) {
+        if (rate > 500) {
+            System.out.println("Инвестор: Курс высокий, продаем " + currency);
+        } else {
+            System.out.println("Инвестор: Курс низкий, покупаем " + currency);
+        }
+    }
+}
+
+// ===== 4. Главный класс =====
+
+public class ObserverPattern {
+
+    public static void main(String[] args) {
+
+        CurrencyExchange exchange = new CurrencyExchange();
+
+        Observer mobile = new MobileApp();
+        Observer website = new Website();
+        Observer investor = new Investor();
+
+        exchange.addObserver(mobile);
+        exchange.addObserver(website);
+        exchange.addObserver(investor);
+
+        System.out.println("Изменение курса USD...");
+        exchange.setRate("USD", 480);
+
+        System.out.println("\nУдаляем веб-сайт...");
+        exchange.removeObserver(website);
+
+        System.out.println("\nНовое изменение курса USD...");
+        exchange.setRate("USD", 520);
+    }
+}
